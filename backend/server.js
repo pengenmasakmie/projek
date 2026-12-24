@@ -1,60 +1,37 @@
-import express from "express"
-import cors from "cors"
-import helmet from "helmet"
 import dotenv from "dotenv"
 
+import app from "./app.js"
 import { pool } from "./config/database.js"
-import  layerRoutes from "./routes/layerRoutes.js"
 
 dotenv.config()
 
-const app = express()
-app.use(helmet())
-
-app.use(cors({
-    origin: process.env.FRONTEND_URL
-}))
-
-app.use(express.json())
-
-app.get("/",(req,res)=>{
-    res.json({
-        message: "Bangetayu Wetan WebGIS",
-        status: "running"
-    })
-})
-
-app.get("/api/health", async (req,res,next) => {
-    try{
-        const result = await pool.query(
-            `SELECT 
-            current_database() AS database,
-            PostGIS_Full_Version() AS postgis`
-        )
-
-        res.json({
-        status:"success",
-        message:"database connected",
-        data:result.rows[0]
-    })
-    } catch(error){
-        next(error)
-    }
-})
-
-app.use("/api/layers", layerRoutes)
-
-app.use((err, req, res,next) =>{
-    console.error(err)
-
-    res.status(500).json({
-        status:"error",
-        message:"internal server error"
-    })
-})
-
 const PORT = process.env.PORT || 5000
 
-app.listen(PORT, () =>{
+const server = app.listen(PORT, () => {
     console.log(`server running on http://localhost:${PORT}`)
 })
+
+const shutdown = async (signal) => {
+    console.log(`${signal} received, shutting down`)
+
+    try {
+        await new Promise((resolve, reject) => {
+            server.close((error) => {
+                if (error) {
+                    reject(error)
+                } else {
+                    resolve()
+                }
+            })
+        })
+
+        await pool.end()
+        console.log("HTTP server and database pool closed")
+    } catch (error) {
+        console.error("Graceful shutdown failed:", error)
+        process.exitCode = 1
+    }
+}
+
+process.once("SIGTERM", () => shutdown("SIGTERM"))
+process.once("SIGINT", () => shutdown("SIGINT"))
