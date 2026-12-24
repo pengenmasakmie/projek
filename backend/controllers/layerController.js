@@ -1,6 +1,6 @@
 import { pool } from "../config/database.js"
 
-const layer = [
+const layers = [
     "area terbuka",
     "bangunan",
     "jalan",
@@ -11,7 +11,7 @@ const layer = [
 export const getLayers = async (req, res, next) =>{
     try{
         const results = await Promise.all(
-            getLayers.map(async(ayer) => {
+            layers.map(async(layer) => {
                 const result = await pool.query(
                     `SELECT COUNT (*) AS total FROM "${layer}"`
                 )
