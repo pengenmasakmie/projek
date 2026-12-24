@@ -1,7 +1,11 @@
 import pool from "../config/database"
 
 const layer = [
-
+    "area terbuka",
+    "bangunan",
+    "jalan",
+    "perairan",
+    "pertanian dan peternakan"
 ]
 
 export const getLayers = async (req, res, next) =>{

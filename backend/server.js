@@ -4,6 +4,7 @@ import helmet from "helmet"
 import dotenv from "dotenv"
 
 import pool from "./backend/config/database.js"
+import { layerRoutes }  from "./routes/layerRoutes.js"
 
 dotenv.config()
 
@@ -55,3 +56,5 @@ const PORT = process.env.PORT || 5000
 app.listen(PORT, () =>{
     console.log(`server running on http://localhost:${PORT}`)
 })
+
+app.use("/api/layers", layerRoutes)
