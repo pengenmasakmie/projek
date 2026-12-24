@@ -3,8 +3,8 @@ import cors from "cors"
 import helmet from "helmet"
 import dotenv from "dotenv"
 
-import pool from "./backend/config/database.js"
-import { layerRoutes }  from "./routes/layerRoutes.js"
+import { pool } from "./config/database.js"
+import  layerRoutes from "./routes/layerRoutes.js"
 
 dotenv.config()
 
