@@ -1,4 +1,7 @@
 {
+  "scripts": {
+    "dev": "npm --prefix react-ts run dev"
+  },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "lucide-react": "^1.96.0",
