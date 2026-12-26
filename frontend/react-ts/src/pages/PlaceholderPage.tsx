@@ -1,10 +1,10 @@
-interface PlaceHolderPageProps{
+interface PlaceHolderPage{
     title: string;
 }
 
-export default function PlaceHolderPageProps({
+export default function PlaceHolderPage({
     title,
-}: PlaceHolderPageProps){
+}: PlaceHolderPage){
     return(
         <div>
             <h1 className="text-2xl font-bold text-slate-800">{title}</h1>
