@@ -80,6 +80,18 @@ test("GET /api/features/:layer rejects an unknown layer", async () => {
     assert.equal(body.error.code, "LAYER_NOT_FOUND")
 })
 
+test("GET /api/features/perkebunan returns PostGIS data with SRID 0", async () => {
+    const response = await fetch(
+        `${baseUrl}/api/features/perkebunan?limit=1`
+    )
+    const body = await response.json()
+
+    assert.equal(response.status, 200)
+    assert.equal(body.data.features.length, 1)
+    assert.equal(body.data.features[0].geometry.type, "MultiPolygon")
+    assert.equal(body.data.features[0].properties["kelas laha"], "Perkebunan Kelapa")
+})
+
 test("GET /api/search returns matching GeoJSON features", async () => {
     const response = await fetch(
         `${baseUrl}/api/search?q=Rumah&limit=1`
@@ -93,13 +105,13 @@ test("GET /api/search returns matching GeoJSON features", async () => {
     assert.ok(body.metadata.totalFeatures > 0)
 })
 
-test("GET /api/statistics returns totals for five layers", async () => {
+test("GET /api/statistics returns totals for six layers", async () => {
     const response = await fetch(`${baseUrl}/api/statistics`)
     const body = await response.json()
 
     assert.equal(response.status, 200)
-    assert.equal(body.data.layerCount, 5)
-    assert.equal(body.data.totalFeatures, 6249)
+    assert.equal(body.data.layerCount, 6)
+    assert.equal(body.data.totalFeatures, 6386)
 })
 
 test("Unknown routes return consistent JSON 404", async () => {

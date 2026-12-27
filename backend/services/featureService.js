@@ -1,5 +1,6 @@
 import { pool } from "../config/database.js"
 import {
+    getGeometryExpression,
     getQualifiedTableName,
     quoteIdentifier
 } from "../config/layerRegistry.js"
@@ -17,7 +18,7 @@ export const getFeatures = async (layerConfig, options) => {
 
     const tableName = getQualifiedTableName(layerConfig)
     const primaryKey = quoteIdentifier(layerConfig.primaryKey)
-    const geometryColumn = quoteIdentifier(layerConfig.geometryColumn)
+    const geometryExpression = getGeometryExpression(layerConfig)
     const geometryLiteral = quoteLiteral(layerConfig.geometryColumn)
     const primaryKeyLiteral = quoteLiteral(layerConfig.primaryKey)
 
@@ -25,7 +26,7 @@ export const getFeatures = async (layerConfig, options) => {
     if (bbox) {
         whereParts.push(`
             ST_Intersects(
-                ${geometryColumn},
+                ${geometryExpression},
                 ST_Transform(
                     ST_MakeEnvelope($1, $2, $3, $4, 4326),
                     ${layerConfig.srid}
@@ -59,7 +60,7 @@ export const getFeatures = async (layerConfig, options) => {
             ${primaryKey} AS id,
             to_jsonb(t) - ${geometryLiteral} - ${primaryKeyLiteral} AS properties,
             ST_AsGeoJSON(
-                ST_Transform(${geometryColumn}, 4326)
+                ST_Transform(${geometryExpression}, 4326)
             )::json AS geometry
         FROM ${tableName} AS t
         ${whereClause}
@@ -95,7 +96,7 @@ export const getFeatures = async (layerConfig, options) => {
 export const getFeatureById = async (layerConfig, id) => {
     const tableName = getQualifiedTableName(layerConfig)
     const primaryKey = quoteIdentifier(layerConfig.primaryKey)
-    const geometryColumn = quoteIdentifier(layerConfig.geometryColumn)
+    const geometryExpression = getGeometryExpression(layerConfig)
     const geometryLiteral = quoteLiteral(layerConfig.geometryColumn)
     const primaryKeyLiteral = quoteLiteral(layerConfig.primaryKey)
 
@@ -104,7 +105,7 @@ export const getFeatureById = async (layerConfig, id) => {
             ${primaryKey} AS id,
             to_jsonb(t) - ${geometryLiteral} - ${primaryKeyLiteral} AS properties,
             ST_AsGeoJSON(
-                ST_Transform(${geometryColumn}, 4326)
+                ST_Transform(${geometryExpression}, 4326)
             )::json AS geometry
         FROM ${tableName} AS t
         WHERE ${primaryKey} = $1

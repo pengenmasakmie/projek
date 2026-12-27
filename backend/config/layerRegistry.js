@@ -43,6 +43,16 @@ export const LAYER_REGISTRY = Object.freeze({
         srid: 32749,
         attributes: ["sumber dat", "kelas"],
         categoryField: "kelas"
+    }),
+    perkebunan: Object.freeze({
+        table: "perkebunan",
+        primaryKey: "gid",
+        geometryColumn: "geom",
+        geometryType: "MULTIPOLYGON",
+        srid: 32749,
+        storageSrid: 0,
+        attributes: ["sumber dat", "kelas laha"],
+        categoryField: "kelas laha"
     })
 })
 
@@ -53,3 +63,11 @@ export const quoteIdentifier = (identifier) =>
 
 export const getQualifiedTableName = ({ table }) =>
     `public.${quoteIdentifier(table)}`
+
+export const getGeometryExpression = ({ geometryColumn, srid, storageSrid }) => {
+    const geometry = quoteIdentifier(geometryColumn)
+
+    return storageSrid === 0
+        ? `ST_SetSRID(${geometry}, ${srid})`
+        : geometry
+}

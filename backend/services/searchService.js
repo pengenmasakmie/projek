@@ -1,6 +1,7 @@
 import { pool } from "../config/database.js"
 import {
     LAYER_REGISTRY,
+    getGeometryExpression,
     getQualifiedTableName,
     quoteIdentifier
 } from "../config/layerRegistry.js"
@@ -23,7 +24,7 @@ const buildSearchPredicate = (layerConfig) => {
 const buildLayerQuery = (layerName, layerConfig) => {
     const tableName = getQualifiedTableName(layerConfig)
     const primaryKey = quoteIdentifier(layerConfig.primaryKey)
-    const geometryColumn = quoteIdentifier(layerConfig.geometryColumn)
+    const geometryExpression = getGeometryExpression(layerConfig)
     const geometryLiteral = quoteLiteral(layerConfig.geometryColumn)
     const primaryKeyLiteral = quoteLiteral(layerConfig.primaryKey)
     const searchPredicate = buildSearchPredicate(layerConfig)
@@ -34,7 +35,9 @@ const buildLayerQuery = (layerName, layerConfig) => {
             ${layerLiteral} AS layer,
             ${primaryKey} AS id,
             to_jsonb(t) - ${geometryLiteral} - ${primaryKeyLiteral} AS properties,
-            ST_AsGeoJSON(${geometryColumn})::json AS geometry
+            ST_AsGeoJSON(
+                ST_Transform(${geometryExpression}, 4326)
+            )::json AS geometry
         FROM ${tableName} AS t
         WHERE ${searchPredicate}
     `

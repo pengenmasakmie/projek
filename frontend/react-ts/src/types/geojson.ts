@@ -7,6 +7,7 @@ export const WEBGIS = [
     "bangunan",
     "jalan",
     "perairan",
+    "perkebunan",
     "pertanian_peternakan",
 ] as const;
 

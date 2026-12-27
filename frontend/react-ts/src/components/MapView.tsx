@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as maplibregl from "maplibre-gl";
+import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import type {
     LngLatBounds,
     Map as MapLibreMap,
@@ -9,6 +10,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import { getLayerProperties } from "../services/featureServices";
 import type { WEBGIS as WebGISLayer } from "../types/geojson";
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 type LayerConfig = {
     id: WebGISLayer;
@@ -21,6 +24,11 @@ const LAYER_CONFIG: readonly LayerConfig[] = [
     { id: "bangunan", label: "Bangunan", color: "#ef4444" },
     { id: "jalan", label: "Jalan", color: "#f59e0b" },
     { id: "perairan", label: "Perairan", color: "#3b82f6" },
+    {
+        id: "perkebunan",
+        label: "Perkebunan",
+        color: "#16a34a",
+    },
     {
         id: "pertanian_peternakan",
         label: "Pertanian dan Peternakan",
@@ -49,7 +57,6 @@ const BASE_MAP_STYLE = {
 
 function getLayerIds(layer: WebGISLayer): string[] {
     return [
-        `features-${layer}-circle`,
         `features-${layer}-line`,
         `features-${layer}-fill`,
     ];
@@ -59,6 +66,17 @@ function extendBounds(
     value: unknown,
     bounds: LngLatBounds,
 ): boolean {
+    if (
+        value !== null &&
+        typeof value === "object" &&
+        "coordinates" in value
+    ) {
+        return extendBounds(
+            (value as { coordinates: unknown }).coordinates,
+            bounds,
+        );
+    }
+
     if (!Array.isArray(value)) {
         return false;
     }
@@ -99,18 +117,6 @@ function addLayerGroup(
     map.addSource(sourceId, {
         type: "geojson",
         data: collection,
-    });
-
-    map.addLayer({
-        id: `features-${layer.id}-circle`,
-        type: "circle",
-        source: sourceId,
-        paint: {
-            "circle-color": layer.color,
-            "circle-radius": 5,
-            "circle-stroke-color": "#ffffff",
-            "circle-stroke-width": 1,
-        },
     });
 
     map.addLayer({

@@ -1,6 +1,7 @@
 import { pool } from "../config/database.js"
 import {
     LAYER_REGISTRY,
+    getGeometryExpression,
     getQualifiedTableName,
     quoteIdentifier
 } from "../config/layerRegistry.js"
@@ -76,13 +77,13 @@ export const getLayerStatistics = async (layerConfig) => {
 export const getLayerAreaStatistics = async (layerConfig) => {
     const tableName = getQualifiedTableName(layerConfig)
     const categoryField = quoteIdentifier(layerConfig.categoryField)
-    const geometryColumn = quoteIdentifier(layerConfig.geometryColumn)
+    const geometryExpression = getGeometryExpression(layerConfig)
 
     const query = `
         SELECT
             ${categoryField} AS category,
             COUNT(*)::int AS feature_count,
-            SUM(ST_Area(${geometryColumn}))::double precision AS total_area_m2
+            SUM(ST_Area(${geometryExpression}))::double precision AS total_area_m2
         FROM ${tableName}
         GROUP BY ${categoryField}
         ORDER BY total_area_m2 DESC, category ASC
