@@ -58,7 +58,9 @@ export const getFeatures = async (layerConfig, options) => {
         SELECT
             ${primaryKey} AS id,
             to_jsonb(t) - ${geometryLiteral} - ${primaryKeyLiteral} AS properties,
-            ST_AsGeoJSON(${geometryColumn})::json AS geometry
+            ST_AsGeoJSON(
+                ST_Transform(${geometryColumn}, 4326)
+            )::json AS geometry
         FROM ${tableName} AS t
         ${whereClause}
         ORDER BY ${primaryKey} ASC
@@ -101,7 +103,9 @@ export const getFeatureById = async (layerConfig, id) => {
         SELECT
             ${primaryKey} AS id,
             to_jsonb(t) - ${geometryLiteral} - ${primaryKeyLiteral} AS properties,
-            ST_AsGeoJSON(${geometryColumn})::json AS geometry
+            ST_AsGeoJSON(
+                ST_Transform(${geometryColumn}, 4326)
+            )::json AS geometry
         FROM ${tableName} AS t
         WHERE ${primaryKey} = $1
         LIMIT 1
